@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body>
+<body data-theme="sunny">
   <!-- 背景のゆるやかなデコレーション（操作のじゃまをしない） -->
   <div class="bg-decor" aria-hidden="true">
     <span class="float-item f1">2</span>
@@ -23,45 +23,104 @@
     <span class="float-item f6">7</span>
     <span class="float-item f7">11</span>
     <span class="float-item f8">★</span>
+    <span class="float-item f9">13</span>
+    <span class="float-item f10">🎲</span>
   </div>
 
-  <!-- 紙吹雪エフェクト用レイヤー（ランダム抽選時に使用） -->
+  <!-- 紙吹雪・キラキラエフェクト用レイヤー -->
   <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
 
   <!-- ヘッダー（ヒーロー） -->
   <header class="hero">
     <div class="container hero-inner">
-      <div class="hero-copy">
-        <div class="hero-kicker">
-          <span class="kicker-dot"></span>
-          <span>KENCHAN'S APP TOYBOX</span>
-          <span id="total-count-pill" class="count-pill">ぜんぶで 0 こ</span>
-        </div>
-        <h1 id="site-title" class="site-title">
-          <span class="title-char c1">け</span><span class="title-char c2">ん</span><span class="title-char c3">ち</span><span class="title-char c4">ゃ</span><span class="title-char c5">ん</span><span class="title-word">アプリ一覧</span>
-        </h1>
-        <p id="site-subtitle" class="site-subtitle">
-          つくった ゲーム・でんたく・べんりツールを ぜんぶ まとめたよ！
-        </p>
-      </div>
-      <div class="hero-actions">
-        <button id="random-btn" type="button" class="btn-random">
-          <span class="btn-random-icon" aria-hidden="true">🎲</span>
-          <span class="btn-random-text">
-            <strong>ランダムであそぶ！</strong>
-            <small>どれにしようか まよったら♪</small>
-          </span>
+      <!-- 右上のミニスイッチ（テーマきせかえ & 効果音） -->
+      <div class="hero-top-utils">
+        <button id="sound-toggle-btn" type="button" class="util-pill" aria-pressed="true" title="クリックやガチャの効果音をオン・オフ">
+          <span id="sound-icon" aria-hidden="true">🔊</span>
+          <span id="sound-label">おと ON</span>
         </button>
+        <div class="theme-switcher" role="group" aria-label="テーマきせかえ">
+          <button type="button" class="theme-btn is-active" data-theme-value="sunny" title="おひさまテーマ" aria-pressed="true">☀️</button>
+          <button type="button" class="theme-btn" data-theme-value="candy" title="キャンディテーマ" aria-pressed="false">🍬</button>
+          <button type="button" class="theme-btn" data-theme-value="space" title="うちゅうテーマ" aria-pressed="false">🌌</button>
+        </div>
+      </div>
+
+      <div class="hero-main-row">
+        <div class="hero-copy">
+          <div class="hero-greeting-row">
+            <span id="greeting-bubble" class="greeting-bubble">🌈 きょうは どんな ゲーム やろうかなー？</span>
+            <span id="total-count-pill" class="count-pill">ぜんぶで 0 こ</span>
+            <span id="today-plays-pill" class="plays-pill" hidden>🏆 きょう 0 かい</span>
+          </div>
+          <h1 id="site-title" class="site-title">
+            <span class="title-char c1">け</span><span class="title-char c2">ん</span><span class="title-char c3">ち</span><span class="title-char c4">ゃ</span><span class="title-char c5">ん</span><span class="title-word">アプリ一覧</span>
+          </h1>
+          <p id="site-subtitle" class="site-subtitle">
+            きょうは どんな ゲーム やろうかなー？ すきな カードを タップして あそぼう！
+          </p>
+        </div>
+
+        <div class="hero-actions">
+          <button id="random-btn" type="button" class="btn-random">
+            <span class="btn-random-icon" aria-hidden="true">🎰</span>
+            <span class="btn-random-text">
+              <strong>ゲームガチャを まわす！</strong>
+              <small>まよったら うんめいの 1本♪</small>
+            </span>
+          </button>
+        </div>
       </div>
     </div>
   </header>
 
   <!-- メインコンテンツ -->
   <main class="container main-content">
+    <!-- きょうのイチオシ（日替わりピックアップ） -->
+    <section id="spotlight-section" class="spotlight-card" aria-label="きょうのおすすめアプリ" hidden>
+      <a id="spotlight-main-link" class="spotlight-main-link" href="#" target="_blank" rel="noopener noreferrer">
+        <span class="sr-only">きょうのおすすめアプリを新しいタブでひらく</span>
+      </a>
+      <div class="spotlight-thumb-wrap" id="spotlight-thumb"></div>
+      <div class="spotlight-body">
+        <div class="spotlight-badges">
+          <span class="spotlight-ribbon">🏆 きょうの イチオシ！</span>
+          <span id="spotlight-badge" class="badge-pill badge-sub" hidden></span>
+        </div>
+        <h2 id="spotlight-title" class="spotlight-title"></h2>
+        <p id="spotlight-catch" class="spotlight-catch"></p>
+      </div>
+      <div class="spotlight-actions">
+        <a id="spotlight-play-link" class="btn-spotlight-play" href="#" target="_blank" rel="noopener noreferrer">
+          いますぐ あそぶ！ ↗
+        </a>
+        <button id="spotlight-next-btn" type="button" class="btn-spotlight-shuffle" title="べつのおすすめを見る">
+          ↻ べつの おすすめ
+        </button>
+      </div>
+    </section>
+
+    <!-- さいきん あそんだ アプリ（1回以上あそぶと自動表示） -->
+    <section id="recent-shelf" class="recent-shelf" aria-label="さいきんあそんだアプリ" hidden>
+      <div class="recent-head">
+        <span class="recent-label">🕹️ さいきん あそんだ！</span>
+        <button id="clear-recent-btn" type="button" class="btn-recent-clear">きろくをクリア</button>
+      </div>
+      <div id="recent-list" class="recent-list"></div>
+    </section>
+
     <!-- 絞り込み・検索バー -->
     <section class="controls-panel" aria-label="アプリのさがしかた">
+      <!-- 気分でクイック選択 -->
+      <div class="mood-row">
+        <span class="mood-label">✨ きょうの きぶん:</span>
+        <div id="mood-chips" class="mood-chips"></div>
+      </div>
+
+      <!-- カテゴリタブ -->
       <div id="category-tabs" class="category-tabs" role="tablist" aria-label="カテゴリ"></div>
 
+      <!-- 検索・お気に入り・並び替え -->
       <div class="toolbar-row">
         <label class="search-box">
           <span class="search-icon" aria-hidden="true">🔍</span>
@@ -86,6 +145,7 @@
             <select id="sort-select" class="sort-select" aria-label="ならびかえ">
               <option value="default">おすすめ順</option>
               <option value="newest">あたらしい順</option>
+              <option value="popular">よくあそぶ順</option>
               <option value="oldest">ふるい順</option>
               <option value="title">なまえ順</option>
             </select>
@@ -97,7 +157,10 @@
     <!-- 件数ステータス -->
     <div class="status-bar">
       <p id="result-status" class="result-status" aria-live="polite"></p>
-      <button id="reset-filters-btn" type="button" class="btn-link" hidden>じょうけんを もどす</button>
+      <div class="status-right">
+        <span class="newtab-hint">↗ カードをおすと べつのタブで ひらくよ</span>
+        <button id="reset-filters-btn" type="button" class="btn-link" hidden>じょうけんを もどす</button>
+      </div>
     </div>
 
     <!-- アプリカード一覧 -->
@@ -131,11 +194,12 @@
   <div id="detail-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
     <div class="modal-card detail-modal-card">
       <button type="button" class="modal-close" data-close-modal="detail-modal" aria-label="とじる">✕</button>
-      <div id="detail-thumb-wrap" class="detail-thumb-wrap"></div>
+      <a id="detail-thumb-link" class="detail-thumb-wrap" href="#" target="_blank" rel="noopener noreferrer" aria-label="新しいタブでひらく"></a>
       <div class="detail-body">
         <div class="detail-meta-row">
           <span id="detail-category" class="chip-cat"></span>
           <span id="detail-badge" class="chip-sub" hidden></span>
+          <span id="detail-play-count" class="chip-played" hidden></span>
           <span id="detail-updated" class="detail-date"></span>
         </div>
         <h2 id="detail-title" class="detail-title"></h2>
@@ -144,7 +208,7 @@
         <div id="detail-tags" class="card-tags"></div>
         <div class="detail-actions">
           <a id="detail-play-link" class="btn-play btn-play-lg" href="#" target="_blank" rel="noopener noreferrer">
-            このアプリを あそぶ！ ▶
+            あたらしいタブで あそぶ！ ↗
           </a>
           <button id="detail-fav-btn" type="button" class="btn-outline-star" aria-pressed="false">
             <span class="star-icon">☆</span> <span class="star-label">お気に入り</span>
@@ -157,19 +221,19 @@
     </div>
   </div>
 
-  <!-- ランダム抽選モーダル -->
+  <!-- ゲームガチャ（ランダム抽選）モーダル -->
   <div id="random-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="random-heading" hidden>
-    <div class="modal-card random-modal-card">
+    <div id="random-modal-card" class="modal-card random-modal-card">
       <button type="button" class="modal-close" data-close-modal="random-modal" aria-label="とじる">✕</button>
-      <p id="random-heading" class="random-kicker">🎲 きょうの おすすめは…</p>
-      <div id="random-preview" class="random-preview"></div>
-      <div id="random-title" class="random-title">えらんでるよ…！</div>
+      <p id="random-heading" class="random-kicker">🎰 きょうの ゲームガチャ！</p>
+      <a id="random-preview" class="random-preview" href="#" target="_blank" rel="noopener noreferrer" aria-label="えらばれたアプリを新しいタブでひらく"></a>
+      <div id="random-title" class="random-title">まわしてるよ…！</div>
       <p id="random-desc" class="random-desc"></p>
       <div class="random-actions">
         <a id="random-play-link" class="btn-play btn-play-lg" href="#" target="_blank" rel="noopener noreferrer">
-          これであそぶ！ ▶
+          これで あそぶ！ ↗
         </a>
-        <button id="random-retry-btn" type="button" class="btn-retry">もういちど！ 🎲</button>
+        <button id="random-retry-btn" type="button" class="btn-retry">もう1かい まわす！ 🎰</button>
       </div>
     </div>
   </div>
@@ -195,6 +259,10 @@
           <label>
             <span>サブタイトル（任意）</span>
             <input name="subtitle" type="text" placeholder="3D版 / 拡張版 など" />
+          </label>
+          <label>
+            <span>キャッチコピー（イチオシ用・任意）</span>
+            <input name="catchcopy" type="text" placeholder="ワクワクの 3Dぼうけん！" />
           </label>
           <label>
             <span>公開 URL *</span>
@@ -228,11 +296,15 @@
             <span>更新日</span>
             <input id="helper-updated" name="updated" type="date" />
           </label>
-          <label>
-            <span>タグ（カンマ区切り）</span>
-            <input name="tags" type="text" placeholder="3D, おとあり, ランキング" />
-          </label>
         </div>
+        <div class="form-moods">
+          <span class="form-moods-label">きょうの きぶん（あてはまるもの・任意）</span>
+          <div id="helper-moods" class="form-moods-list"></div>
+        </div>
+        <label class="form-full">
+          <span>タグ（カンマ区切り）</span>
+          <input name="tags" type="text" placeholder="3D, おとあり, ランキング" />
+        </label>
         <label class="form-full">
           <span>説明文</span>
           <textarea name="description" rows="2" placeholder="どんなアプリか 1〜2行で書こう！"></textarea>
