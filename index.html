@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>けんちゃんアプリ一覧</title>
+  <meta name="description" content="けんちゃんのゲーム・でんたく・サイコロ・べんりツールをまとめたポップなアプリ一覧ページです。" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <!-- 丸みのあるポップな日本語フォント -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 背景のゆるやかなデコレーション（操作のじゃまをしない） -->
+  <div class="bg-decor" aria-hidden="true">
+    <span class="float-item f1">2</span>
+    <span class="float-item f2">★</span>
+    <span class="float-item f3">3</span>
+    <span class="float-item f4">5</span>
+    <span class="float-item f5">＋</span>
+    <span class="float-item f6">7</span>
+    <span class="float-item f7">11</span>
+    <span class="float-item f8">★</span>
+  </div>
+
+  <!-- 紙吹雪エフェクト用レイヤー（ランダム抽選時に使用） -->
+  <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+
+  <!-- ヘッダー（ヒーロー） -->
+  <header class="hero">
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <div class="hero-kicker">
+          <span class="kicker-dot"></span>
+          <span>KENCHAN'S APP TOYBOX</span>
+          <span id="total-count-pill" class="count-pill">ぜんぶで 0 こ</span>
+        </div>
+        <h1 id="site-title" class="site-title">
+          <span class="title-char c1">け</span><span class="title-char c2">ん</span><span class="title-char c3">ち</span><span class="title-char c4">ゃ</span><span class="title-char c5">ん</span><span class="title-word">アプリ一覧</span>
+        </h1>
+        <p id="site-subtitle" class="site-subtitle">
+          つくった ゲーム・でんたく・べんりツールを ぜんぶ まとめたよ！
+        </p>
+      </div>
+      <div class="hero-actions">
+        <button id="random-btn" type="button" class="btn-random">
+          <span class="btn-random-icon" aria-hidden="true">🎲</span>
+          <span class="btn-random-text">
+            <strong>ランダムであそぶ！</strong>
+            <small>どれにしようか まよったら♪</small>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="container main-content">
+    <!-- 絞り込み・検索バー -->
+    <section class="controls-panel" aria-label="アプリのさがしかた">
+      <div id="category-tabs" class="category-tabs" role="tablist" aria-label="カテゴリ"></div>
+
+      <div class="toolbar-row">
+        <label class="search-box">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="なまえ・キーワードで さがす（例: 3D、そすう、サイコロ）"
+            autocomplete="off"
+          />
+          <button id="search-clear" type="button" class="search-clear" aria-label="検索をクリア" hidden>✕</button>
+        </label>
+
+        <div class="toolbar-right">
+          <button id="fav-filter-btn" type="button" class="btn-toggle" aria-pressed="false">
+            <span aria-hidden="true">⭐</span>
+            <span>お気に入り</span>
+            <span id="fav-count-badge" class="mini-badge">0</span>
+          </button>
+
+          <label class="sort-wrap">
+            <span class="sr-only">ならびかえ</span>
+            <select id="sort-select" class="sort-select" aria-label="ならびかえ">
+              <option value="default">おすすめ順</option>
+              <option value="newest">あたらしい順</option>
+              <option value="oldest">ふるい順</option>
+              <option value="title">なまえ順</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 件数ステータス -->
+    <div class="status-bar">
+      <p id="result-status" class="result-status" aria-live="polite"></p>
+      <button id="reset-filters-btn" type="button" class="btn-link" hidden>じょうけんを もどす</button>
+    </div>
+
+    <!-- アプリカード一覧 -->
+    <section id="app-grid" class="app-grid" aria-label="アプリカード一覧"></section>
+
+    <!-- 0件時のメッセージ -->
+    <section id="empty-state" class="empty-state" hidden>
+      <div class="empty-emoji" aria-hidden="true">🔎</div>
+      <h2>みつからなかったよ！</h2>
+      <p id="empty-message">べつの ことば や カテゴリで さがしてみてね。</p>
+      <button id="empty-reset-btn" type="button" class="btn-primary">ぜんぶの アプリを みる</button>
+    </section>
+  </main>
+
+  <!-- フッター -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p id="footer-text" class="footer-text">けんちゃんアプリ一覧</p>
+      <div class="footer-links">
+        <button id="open-helper-btn" type="button" class="btn-footer">
+          <span>＋</span> アプリ追加コードを作る
+        </button>
+        <a id="github-profile-link" class="btn-footer" href="https://github.com/moracchi" target="_blank" rel="noopener noreferrer">
+          GitHub ↗
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 詳細・スクショ拡大モーダル -->
+  <div id="detail-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
+    <div class="modal-card detail-modal-card">
+      <button type="button" class="modal-close" data-close-modal="detail-modal" aria-label="とじる">✕</button>
+      <div id="detail-thumb-wrap" class="detail-thumb-wrap"></div>
+      <div class="detail-body">
+        <div class="detail-meta-row">
+          <span id="detail-category" class="chip-cat"></span>
+          <span id="detail-badge" class="chip-sub" hidden></span>
+          <span id="detail-updated" class="detail-date"></span>
+        </div>
+        <h2 id="detail-title" class="detail-title"></h2>
+        <p id="detail-subtitle" class="detail-subtitle" hidden></p>
+        <p id="detail-desc" class="detail-desc"></p>
+        <div id="detail-tags" class="card-tags"></div>
+        <div class="detail-actions">
+          <a id="detail-play-link" class="btn-play btn-play-lg" href="#" target="_blank" rel="noopener noreferrer">
+            このアプリを あそぶ！ ▶
+          </a>
+          <button id="detail-fav-btn" type="button" class="btn-outline-star" aria-pressed="false">
+            <span class="star-icon">☆</span> <span class="star-label">お気に入り</span>
+          </button>
+          <a id="detail-repo-link" class="btn-ghost" href="#" target="_blank" rel="noopener noreferrer" hidden>
+            GitHub ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ランダム抽選モーダル -->
+  <div id="random-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="random-heading" hidden>
+    <div class="modal-card random-modal-card">
+      <button type="button" class="modal-close" data-close-modal="random-modal" aria-label="とじる">✕</button>
+      <p id="random-heading" class="random-kicker">🎲 きょうの おすすめは…</p>
+      <div id="random-preview" class="random-preview"></div>
+      <div id="random-title" class="random-title">えらんでるよ…！</div>
+      <p id="random-desc" class="random-desc"></p>
+      <div class="random-actions">
+        <a id="random-play-link" class="btn-play btn-play-lg" href="#" target="_blank" rel="noopener noreferrer">
+          これであそぶ！ ▶
+        </a>
+        <button id="random-retry-btn" type="button" class="btn-retry">もういちど！ 🎲</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- カスタマイズ補助：apps.js 貼り付け用コード作成モーダル -->
+  <div id="helper-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="helper-heading" hidden>
+    <div class="modal-card helper-modal-card">
+      <button type="button" class="modal-close" data-close-modal="helper-modal" aria-label="とじる">✕</button>
+      <h2 id="helper-heading" class="helper-title">🛠️ アプリ追加コード作成ツール</h2>
+      <p class="helper-lead">
+        下のフォームに入力すると、<code>apps.js</code> の <code>KENCHAN_APPS</code> にそのまま貼り付けられるコードができます。スクショ画像は <code>images/</code> フォルダに入れてください（未設定でも絵文字カードで表示されます）。
+      </p>
+      <form id="helper-form" class="helper-form">
+        <div class="form-grid">
+          <label>
+            <span>アプリID（半角英数字）*</span>
+            <input name="id" type="text" placeholder="my-new-game" required />
+          </label>
+          <label>
+            <span>タイトル *</span>
+            <input name="title" type="text" placeholder="けんちゃんの新ゲーム" required />
+          </label>
+          <label>
+            <span>サブタイトル（任意）</span>
+            <input name="subtitle" type="text" placeholder="3D版 / 拡張版 など" />
+          </label>
+          <label>
+            <span>公開 URL *</span>
+            <input name="url" type="url" placeholder="https://moracchi.github.io/my-new-game/" required />
+          </label>
+          <label>
+            <span>GitHub リポジトリ URL（任意）</span>
+            <input name="repo" type="url" placeholder="https://github.com/moracchi/my-new-game" />
+          </label>
+          <label>
+            <span>スクショ画像ファイル名（任意）</span>
+            <input name="image" type="text" placeholder="images/my-new-game.png" />
+          </label>
+          <label>
+            <span>カテゴリ</span>
+            <select id="helper-category" name="category"></select>
+          </label>
+          <label>
+            <span>画像左上のバッジ（任意）</span>
+            <input name="badge" type="text" placeholder="3D / クイズ / ツール など" />
+          </label>
+          <label>
+            <span>絵文字アイコン</span>
+            <input name="emoji" type="text" value="🚀" maxlength="4" />
+          </label>
+          <label>
+            <span>アクセント色</span>
+            <input name="accent" type="color" value="#FF5C8A" />
+          </label>
+          <label>
+            <span>更新日</span>
+            <input id="helper-updated" name="updated" type="date" />
+          </label>
+          <label>
+            <span>タグ（カンマ区切り）</span>
+            <input name="tags" type="text" placeholder="3D, おとあり, ランキング" />
+          </label>
+        </div>
+        <label class="form-full">
+          <span>説明文</span>
+          <textarea name="description" rows="2" placeholder="どんなアプリか 1〜2行で書こう！"></textarea>
+        </label>
+      </form>
+      <div class="code-box-wrap">
+        <div class="code-box-head">
+          <span>生成されたコード（<code>apps.js</code> に貼り付け）</span>
+          <button id="copy-code-btn" type="button" class="btn-copy">📋 コピー</button>
+        </div>
+        <pre id="helper-output" class="code-output"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- データファイル（先に読み込み）→ アプリ本体 -->
+  <script src="apps.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
