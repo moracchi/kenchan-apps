@@ -48,6 +48,8 @@ window.SITE_CONFIG = {
   showRepoLinks: true,
   // 更新日から何日以内のアプリに自動で「NEW!」バッジを付けるか（0 で自動判定OFF）
   newDaysThreshold: 7,
+  // 最初に開く表示モード（"world": 2Dゲームワールド / "list": カード一覧）
+  defaultView: "world",
   // 効果音の初期設定（true: ON / false: OFF。ユーザーがボタンを押すと保存されます）
   soundDefaultOn: true,
   // GitHub プロフィールURL（フッターに表示）

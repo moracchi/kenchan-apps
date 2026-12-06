@@ -2,9 +2,9 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>けんちゃんアプリ一覧</title>
-  <meta name="description" content="けんちゃんのゲーム・でんたく・サイコロ・べんりツールをまとめたポップなアプリ一覧ページです。" />
+  <meta name="description" content="歩いて遊べる2Dゲームワールド「けんちゃんランド」！けんちゃんのゲーム・でんたく・サイコロを楽しく選んであそべるアプリ一覧ページです。" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <!-- 丸みのあるポップな日本語フォント -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -12,8 +12,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body data-theme="sunny">
-  <!-- 背景のゆるやかなデコレーション（操作のじゃまをしない） -->
+<body data-theme="sunny" data-view="world">
+  <!-- 背景のゆるやかなデコレーション（一覧モード時・余白演出） -->
   <div class="bg-decor" aria-hidden="true">
     <span class="float-item f1">2</span>
     <span class="float-item f2">★</span>
@@ -23,59 +23,215 @@
     <span class="float-item f6">7</span>
     <span class="float-item f7">11</span>
     <span class="float-item f8">★</span>
-    <span class="float-item f9">13</span>
-    <span class="float-item f10">🎲</span>
   </div>
 
-  <!-- 紙吹雪・キラキラエフェクト用レイヤー -->
+  <!-- 紙吹雪・キラキラ・レベルアップ通知レイヤー -->
   <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+  <div id="toast-layer" class="toast-layer" aria-live="polite"></div>
 
-  <!-- ヘッダー（ヒーロー） -->
-  <header class="hero">
-    <div class="container hero-inner">
-      <!-- 右上のミニスイッチ（テーマきせかえ & 効果音） -->
-      <div class="hero-top-utils">
-        <button id="sound-toggle-btn" type="button" class="util-pill" aria-pressed="true" title="クリックやガチャの効果音をオン・オフ">
-          <span id="sound-icon" aria-hidden="true">🔊</span>
-          <span id="sound-label">おと ON</span>
-        </button>
-        <div class="theme-switcher" role="group" aria-label="テーマきせかえ">
-          <button type="button" class="theme-btn is-active" data-theme-value="sunny" title="おひさまテーマ" aria-pressed="true">☀️</button>
-          <button type="button" class="theme-btn" data-theme-value="candy" title="キャンディテーマ" aria-pressed="false">🍬</button>
-          <button type="button" class="theme-btn" data-theme-value="space" title="うちゅうテーマ" aria-pressed="false">🌌</button>
+  <!-- ゲーム風トップ HUD バー -->
+  <header class="game-hud">
+    <div class="container hud-inner">
+      <!-- 左：タイトル＆プレイヤーレベル -->
+      <div class="hud-brand">
+        <div id="hud-avatar" class="hud-avatar" aria-hidden="true">🧢</div>
+        <div class="hud-title-box">
+          <div class="hud-title-line">
+            <h1 id="site-title" class="hud-title">
+              <span class="tc1">け</span><span class="tc2">ん</span><span class="tc3">ち</span><span class="tc4">ゃ</span><span class="tc5">ん</span>アプリ一覧
+            </h1>
+            <span id="hud-level-badge" class="hud-lv">Lv.1</span>
+          </div>
+          <div class="hud-exp-row">
+            <div class="hud-exp-track" aria-label="けいけんち">
+              <div id="hud-exp-fill" class="hud-exp-fill" style="width: 0%"></div>
+            </div>
+            <span id="hud-exp-text" class="hud-exp-text">0 / 60 EXP</span>
+          </div>
         </div>
       </div>
 
-      <div class="hero-main-row">
-        <div class="hero-copy">
-          <div class="hero-greeting-row">
-            <span id="greeting-bubble" class="greeting-bubble">🌈 きょうは どんな ゲーム やろうかなー？</span>
-            <span id="total-count-pill" class="count-pill">ぜんぶで 0 こ</span>
-            <span id="today-plays-pill" class="plays-pill" hidden>🏆 きょう 0 かい</span>
-          </div>
-          <h1 id="site-title" class="site-title">
-            <span class="title-char c1">け</span><span class="title-char c2">ん</span><span class="title-char c3">ち</span><span class="title-char c4">ゃ</span><span class="title-char c5">ん</span><span class="title-word">アプリ一覧</span>
-          </h1>
-          <p id="site-subtitle" class="site-subtitle">
-            きょうは どんな ゲーム やろうかなー？ すきな カードを タップして あそぼう！
-          </p>
-        </div>
+      <!-- 中央：モード切替（🗺️ たんけん ⇄ 📋 いちらん） -->
+      <div class="view-switch" role="group" aria-label="表示モード切替">
+        <button id="view-world-btn" type="button" class="view-btn is-active" aria-pressed="true">
+          <span aria-hidden="true">🗺️</span>
+          <span>たんけん</span>
+        </button>
+        <button id="view-list-btn" type="button" class="view-btn" aria-pressed="false">
+          <span aria-hidden="true">📋</span>
+          <span>いちらん</span>
+        </button>
+      </div>
 
-        <div class="hero-actions">
-          <button id="random-btn" type="button" class="btn-random">
-            <span class="btn-random-icon" aria-hidden="true">🎰</span>
-            <span class="btn-random-text">
-              <strong>ゲームガチャを まわす！</strong>
-              <small>まよったら うんめいの 1本♪</small>
-            </span>
+      <!-- 右：コイン・スタンプ・ミッション・きせかえ・音・テーマ -->
+      <div class="hud-stats">
+        <button id="open-shop-btn" type="button" class="hud-pill hud-coin" title="コインできせかえ＆ペットをゲット！">
+          <span aria-hidden="true">🪙</span>
+          <strong id="hud-coins">0</strong>
+          <span class="hud-pill-sub">きせかえ</span>
+        </button>
+        <button id="open-stamps-btn" type="button" class="hud-pill hud-stamp" title="あそんだアプリのスタンプ帳">
+          <span aria-hidden="true">🏅</span>
+          <strong id="hud-stamps">0/14</strong>
+        </button>
+        <button id="open-missions-btn" type="button" class="hud-pill hud-mission" title="きょうのミッション">
+          <span aria-hidden="true">🎯</span>
+          <span class="hud-pill-label">ミッション</span>
+          <span id="mission-dot" class="mission-dot" hidden></span>
+        </button>
+        <button id="random-btn" type="button" class="hud-pill hud-gacha" title="ゲームガチャをまわす！">
+          <span aria-hidden="true">🎰</span>
+          <span class="hud-pill-label">ガチャ</span>
+        </button>
+
+        <div class="hud-toggles">
+          <button id="sound-toggle-btn" type="button" class="icon-pill" aria-pressed="true" title="効果音 ON/OFF">
+            <span id="sound-icon" aria-hidden="true">🔊</span>
           </button>
+          <button id="bgm-toggle-btn" type="button" class="icon-pill" aria-pressed="false" title="BGM ON/OFF">
+            <span id="bgm-icon" aria-hidden="true">🎵</span>
+          </button>
+          <div class="theme-switcher" role="group" aria-label="テーマきせかえ">
+            <button type="button" class="theme-btn is-active" data-theme-value="sunny" title="おひさまテーマ" aria-pressed="true">☀️</button>
+            <button type="button" class="theme-btn" data-theme-value="candy" title="キャンディテーマ" aria-pressed="false">🍬</button>
+            <button type="button" class="theme-btn" data-theme-value="space" title="うちゅうテーマ" aria-pressed="false">🌌</button>
+          </div>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- メインコンテンツ -->
-  <main class="container main-content">
+  <!-- ========================================================
+       モード1：🗺️ けんちゃんランド（歩いて遊べる 2D ゲームワールド）
+       ======================================================== -->
+  <section id="world-mode" class="world-mode" aria-label="けんちゃんランド ワールドマップ">
+    <div class="container world-shell">
+      <!-- クイックワープ＆あいさつバー -->
+      <div class="world-topbar">
+        <div class="world-greeting" id="greeting-bubble">🌈 きょうは どんな ゲーム やろうかなー？</div>
+        <div id="warp-bar" class="warp-bar" aria-label="エリアへワープ"></div>
+      </div>
+
+      <!-- ゲーム画面ビューポート -->
+      <div id="world-viewport" class="world-viewport" tabindex="0" aria-label="矢印キーやWASD、地面クリックでけんちゃんを動かせます">
+        <!-- スクロールする広大なマップ本体 -->
+        <div id="world-map" class="world-map">
+          <svg id="world-svg" class="world-svg" aria-hidden="true"></svg>
+          <div id="world-zones" class="world-zones"></div>
+          <div id="world-props" class="world-props" aria-hidden="true"></div>
+          <div id="world-collectibles" class="world-collectibles"></div>
+          <div id="world-booths" class="world-booths"></div>
+          <div id="world-fx" class="world-fx" aria-hidden="true"></div>
+          <!-- ついてくるペット -->
+          <div id="world-pet" class="world-pet" hidden aria-hidden="true"></div>
+          <!-- プレイヤー：けんちゃん -->
+          <div id="world-player" class="world-player" aria-hidden="true">
+            <div class="player-shadow"></div>
+            <div class="player-body-wrap" id="player-body-wrap">
+              <div class="player-hat" id="player-hat">🧢</div>
+              <div class="player-head">
+                <span class="eye left"></span>
+                <span class="eye right"></span>
+                <span class="cheek left"></span>
+                <span class="cheek right"></span>
+                <span class="smile"></span>
+              </div>
+              <div class="player-torso" id="player-torso">
+                <span class="torso-star">★</span>
+              </div>
+              <div class="player-feet">
+                <span class="foot left"></span>
+                <span class="foot right"></span>
+              </div>
+            </div>
+            <div class="player-name">けんちゃん</div>
+          </div>
+          <!-- クリック移動の目的地リング -->
+          <div id="walk-marker" class="walk-marker" hidden aria-hidden="true"></div>
+        </div>
+
+        <!-- 左上：操作ヒントバッジ -->
+        <div class="world-help-chip" aria-hidden="true">
+          <span>🕹️ やじるし / WASD / タップで移動</span>
+          <span>・</span>
+          <span>ブース押すと <strong>別タブ↗</strong></span>
+        </div>
+
+        <!-- 右上：ミニマップ（クリックでワープ！） -->
+        <div id="world-minimap" class="world-minimap" title="クリックするとそこへワープ！">
+          <div class="minimap-title">MAP</div>
+          <div id="minimap-canvas" class="minimap-canvas"></div>
+        </div>
+
+        <!-- 左上（ヒント下）：そすうくん吹き出しトーク -->
+        <div id="npc-dialog" class="npc-dialog" hidden>
+          <span class="npc-dialog-icon" aria-hidden="true">🤖</span>
+          <div class="npc-dialog-text">
+            <strong>そすうくん</strong>
+            <p id="npc-dialog-msg"></p>
+          </div>
+          <button id="npc-dialog-close" type="button" class="npc-dialog-close" aria-label="とじる">✕</button>
+        </div>
+
+        <!-- 下中央：近づいたブース／マシンのゲーム風アクションウィンドウ -->
+        <div id="proximity-bar" class="proximity-bar" hidden>
+          <div id="prox-thumb" class="prox-thumb"></div>
+          <div class="prox-info">
+            <div class="prox-meta">
+              <span id="prox-tag" class="prox-tag"></span>
+              <span id="prox-stamp" class="prox-stamp" hidden>🏅 あそんだ！</span>
+            </div>
+            <strong id="prox-title" class="prox-title"></strong>
+            <p id="prox-catch" class="prox-catch"></p>
+          </div>
+          <div class="prox-actions">
+            <a id="prox-play-link" class="btn-prox-play" href="#" target="_blank" rel="noopener noreferrer">
+              あそぶ！ ↗ <kbd>Enter</kbd>
+            </a>
+            <button id="prox-action-btn" type="button" class="btn-prox-play" hidden>
+              はなす！ <kbd>Enter</kbd>
+            </button>
+            <button id="prox-detail-btn" type="button" class="btn-prox-sub" title="くわしく見る">🔍</button>
+          </div>
+        </div>
+
+        <!-- 左下：バーチャル十字キー（タッチ・マウス対応） -->
+        <div id="dpad" class="dpad" aria-label="いどうパッド">
+          <button type="button" class="dpad-btn up" data-dir="up" aria-label="うえ">▲</button>
+          <button type="button" class="dpad-btn left" data-dir="left" aria-label="ひだり">◀</button>
+          <div class="dpad-center" aria-hidden="true">●</div>
+          <button type="button" class="dpad-btn right" data-dir="right" aria-label="みぎ">▶</button>
+          <button type="button" class="dpad-btn down" data-dir="down" aria-label="した">▼</button>
+        </div>
+
+        <!-- 右下：ジャンプ＆コイン補充ミニボタン -->
+        <div class="world-pad-right">
+          <button id="jump-btn" type="button" class="pad-action-btn pad-jump" title="ジャンプ（Space）">
+            <span>⬆️</span>
+            <small>ジャンプ</small>
+          </button>
+          <button id="spawn-coins-btn" type="button" class="pad-action-btn pad-coin" title="コインとそすうをふやす">
+            <span>✨</span>
+            <small>たから補充</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- さいきん あそんだ ＆ きょうのプレイ状況（ミニ棚） -->
+      <section id="world-recent-strip" class="recent-shelf world-recent-strip" aria-label="さいきんあそんだアプリ" hidden>
+        <div class="recent-head">
+          <span class="recent-label">🕹️ さいきん あそんだ！（すぐ 別タブで ひらけるよ ↗）</span>
+          <span id="today-plays-pill" class="plays-pill" hidden>🏆 きょう 0 かい</span>
+        </div>
+        <div id="world-recent-list" class="recent-list"></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ========================================================
+       モード2：📋 いちらん（カード棚モード）
+       ======================================================== -->
+  <main id="list-mode" class="container main-content" hidden>
     <!-- きょうのイチオシ（日替わりピックアップ） -->
     <section id="spotlight-section" class="spotlight-card" aria-label="きょうのおすすめアプリ" hidden>
       <a id="spotlight-main-link" class="spotlight-main-link" href="#" target="_blank" rel="noopener noreferrer">
@@ -104,23 +260,20 @@
     <section id="recent-shelf" class="recent-shelf" aria-label="さいきんあそんだアプリ" hidden>
       <div class="recent-head">
         <span class="recent-label">🕹️ さいきん あそんだ！</span>
-        <button id="clear-recent-btn" type="button" class="btn-recent-clear">きろくをクリア</button>
+        <button id="clear-recent-btn" type="button" class="btn-recent-clear">あそんだ履歴をクリア</button>
       </div>
       <div id="recent-list" class="recent-list"></div>
     </section>
 
     <!-- 絞り込み・検索バー -->
     <section class="controls-panel" aria-label="アプリのさがしかた">
-      <!-- 気分でクイック選択 -->
       <div class="mood-row">
         <span class="mood-label">✨ きょうの きぶん:</span>
         <div id="mood-chips" class="mood-chips"></div>
       </div>
 
-      <!-- カテゴリタブ -->
       <div id="category-tabs" class="category-tabs" role="tablist" aria-label="カテゴリ"></div>
 
-      <!-- 検索・お気に入り・並び替え -->
       <div class="toolbar-row">
         <label class="search-box">
           <span class="search-icon" aria-hidden="true">🔍</span>
@@ -238,13 +391,60 @@
     </div>
   </div>
 
+  <!-- スタンプ帳（コレクションずかん）モーダル -->
+  <div id="stamps-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="stamps-heading" hidden>
+    <div class="modal-card stamps-modal-card">
+      <button type="button" class="modal-close" data-close-modal="stamps-modal" aria-label="とじる">✕</button>
+      <div class="collection-head">
+        <h2 id="stamps-heading" class="helper-title">🏅 アプリ スタンプ帳</h2>
+        <span id="stamps-progress-pill" class="count-pill">0 / 14 ゲット！</span>
+      </div>
+      <p class="helper-lead">アプリを 1かい ひらくと キラキラの スタンプが おされるよ！ スタンプを 押しても 別タブで あそべるよ ↗</p>
+      <div class="stamp-progress-bar">
+        <div id="stamps-progress-fill" class="stamp-progress-fill" style="width: 0%"></div>
+      </div>
+      <div id="stamps-grid" class="stamps-grid"></div>
+    </div>
+  </div>
+
+  <!-- きょうのミッション モーダル -->
+  <div id="missions-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="missions-heading" hidden>
+    <div class="modal-card missions-modal-card">
+      <button type="button" class="modal-close" data-close-modal="missions-modal" aria-label="とじる">✕</button>
+      <h2 id="missions-heading" class="helper-title">🎯 きょうの ミッション</h2>
+      <p class="helper-lead">たっせい すると 🪙 コインと EXP の ごほうびが もらえるよ！ 毎日リセットされます。</p>
+      <div id="missions-list" class="missions-list"></div>
+    </div>
+  </div>
+
+  <!-- きせかえ＆おともペット ショップモーダル -->
+  <div id="shop-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shop-heading" hidden>
+    <div class="modal-card shop-modal-card">
+      <button type="button" class="modal-close" data-close-modal="shop-modal" aria-label="とじる">✕</button>
+      <div class="collection-head">
+        <h2 id="shop-heading" class="helper-title">👕 きせかえ ＆ おともペット</h2>
+        <span class="coin-wallet">🪙 <strong id="shop-coins">0</strong> コイン</span>
+      </div>
+      <p class="helper-lead">マップのコイン・そすうクリスタル・アプリであそぶと 🪙 コインが たまるよ！</p>
+
+      <h3 class="shop-section-title">🧢 ぼうし</h3>
+      <div id="shop-hats" class="shop-grid"></div>
+
+      <h3 class="shop-section-title">👕 ふくの いろ</h3>
+      <div id="shop-outfits" class="shop-grid"></div>
+
+      <h3 class="shop-section-title">🐾 ついてくる おとも</h3>
+      <div id="shop-pets" class="shop-grid"></div>
+    </div>
+  </div>
+
   <!-- カスタマイズ補助：apps.js 貼り付け用コード作成モーダル -->
   <div id="helper-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="helper-heading" hidden>
     <div class="modal-card helper-modal-card">
       <button type="button" class="modal-close" data-close-modal="helper-modal" aria-label="とじる">✕</button>
       <h2 id="helper-heading" class="helper-title">🛠️ アプリ追加コード作成ツール</h2>
       <p class="helper-lead">
-        下のフォームに入力すると、<code>apps.js</code> の <code>KENCHAN_APPS</code> にそのまま貼り付けられるコードができます。スクショ画像は <code>images/</code> フォルダに入れてください（未設定でも絵文字カードで表示されます）。
+        下のフォームに入力すると、<code>apps.js</code> の <code>KENCHAN_APPS</code> にそのまま貼り付けられるコードができます。追加すると <strong>2Dマップのブース</strong> と <strong>スタンプ帳</strong> にも自動で登場します！
       </p>
       <form id="helper-form" class="helper-form">
         <div class="form-grid">
@@ -261,7 +461,7 @@
             <input name="subtitle" type="text" placeholder="3D版 / 拡張版 など" />
           </label>
           <label>
-            <span>キャッチコピー（イチオシ用・任意）</span>
+            <span>キャッチコピー（任意）</span>
             <input name="catchcopy" type="text" placeholder="ワクワクの 3Dぼうけん！" />
           </label>
           <label>
@@ -320,8 +520,9 @@
     </div>
   </div>
 
-  <!-- データファイル（先に読み込み）→ アプリ本体 -->
+  <!-- データ → 2D探検ワールドエンジン → アプリ本体 -->
   <script src="apps.js"></script>
+  <script src="world.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
